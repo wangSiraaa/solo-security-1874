@@ -12,13 +12,17 @@ import traceback
 
 
 def main() -> int:
-    from tests import test_suite
+    import importlib
 
-    tests = [
-        (name, fn)
-        for name, fn in sorted(vars(test_suite).items())
-        if name.startswith("test_") and callable(fn)
-    ]
+    modules = ("tests.test_suite", "tests.test_relocation")
+    tests = []
+    for mod_name in modules:
+        mod = importlib.import_module(mod_name)
+        tests.extend(
+            (f"{mod_name.split('.')[-1]}.{name}", fn)
+            for name, fn in sorted(vars(mod).items())
+            if name.startswith("test_") and callable(fn)
+        )
     failures = []
     for name, fn in tests:
         try:
